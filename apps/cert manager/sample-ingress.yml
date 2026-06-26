@@ -1,0 +1,72 @@
+---
+# Sample ingress use of zerossl
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress-zerossl
+  namespace: nginx-test
+  labels:
+    app: nginx-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/add-base-url: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: zerossl-clusterissuer
+
+spec:
+  ingressClassName: nginx
+
+  tls:
+    - hosts:
+        - test.amertka.com
+      secretName: test-amertka-com-tls
+
+  rules:
+    - host: test.amertka.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx-svc
+                port:
+                  number: 80
+
+---
+
+# Sample ingress use of lets'encrypt
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress-letsencrypt
+  namespace: nginx-test
+  labels:
+    app: nginx-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/add-base-url: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-clusterissuer
+
+spec:
+  ingressClassName: nginx
+
+  tls:
+    - hosts:
+        - test.amertka.com
+      secretName: test-amertka-com-tls
+
+  rules:
+    - host: test.amertka.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nginx-svc
+                port:
+                  number: 80

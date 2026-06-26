@@ -1,0 +1,75 @@
+repositories:
+- name: ady_helmhub
+  url: http://pbr.amertka.com/helmhub/
+
+releases:
+  - name: cert-manager-config
+    namespace: cert-manager
+    chart: ady_helmhub/raw
+    values:
+      - resources:
+          # Existing Cloudflare token
+          - apiVersion: v1
+            kind: Secret
+            metadata:
+              name: cloudflare-api-key-secret
+              namespace: cert-manager
+            type: Opaque
+            stringData:
+              api-token: "Cloudflare Token"
+
+          # ZeroSSL EAB secret
+          - apiVersion: v1
+            kind: Secret
+            metadata:
+              name: zero-ssl-eabsecret
+              namespace: cert-manager
+            type: Opaque
+            stringData:
+              secret: "YOUR_ZEROSSL_EAB_HMAC_KEY"
+
+          #  Lets'Encrypt Clusterissuer
+          - apiVersion: cert-manager.io/v1
+            kind: ClusterIssuer
+            metadata:
+              name: letsencrypt-clusterissuer
+            spec:
+              acme:
+                email: example@gmail.com
+                server: https://acme-v02.api.letsencrypt.org/directory
+                privateKeySecretRef:
+                  name: letsencrypt-cloudflare-private-key
+                solvers:
+                  - dns01:
+                      cloudflare:
+                        email: example@gmail.com
+                        apiTokenSecretRef:
+                          name: cloudflare-api-key-secret
+                          key: api-token
+
+          # ZeroSSL Clusterissuer
+          - apiVersion: cert-manager.io/v1
+            kind: ClusterIssuer
+            metadata:
+              name: zerossl-clusterissuer
+            spec:
+              acme:
+                server: https://acme.zerossl.com/v2/DV90
+                email: example@gmail.com
+
+                privateKeySecretRef:
+                  name: zerossl-prod
+
+                externalAccountBinding:
+                  keyID: "YOUR_ZEROSSL_EAB_KEY_ID"
+                  keySecretRef:
+                    name: zero-ssl-eabsecret
+                    key: secret
+
+                solvers:
+                  - dns01:
+                      cloudflare:
+                        email: example@gmail.com
+                        apiTokenSecretRef:
+                          name: cloudflare-api-key-secret
+                          key: api-token

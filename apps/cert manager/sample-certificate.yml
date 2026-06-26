@@ -1,0 +1,37 @@
+---
+# Sample certificate use of zerossl
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: test-cert-zerossl
+  namespace: nginx-test
+spec:
+  secretName: test-amertka-com-tls-zerossl
+
+  issuerRef:
+    name: zerossl-clusterissuer
+    kind: ClusterIssuer
+
+  commonName: test.amertka.com
+
+  dnsNames:
+    - test.amertka.com
+
+---
+# Sample certificate use of lets'encrypt
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: test-cert-letsencrypt
+  namespace: nginx-test
+spec:
+  secretName: test-amertka-com-tls-letsencrypt
+
+  issuerRef:
+    name: letsencrypt-clusterissuer
+    kind: ClusterIssuer
+
+  commonName: test.amertka.com
+
+  dnsNames:
+    - test.amertka.com
